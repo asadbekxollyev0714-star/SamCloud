@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/main.css">
+    <title>Mr._.Alpha</title>
+</head>
+<body>
+    <main class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <div>
+                    <strong>Mr._.Alpha</strong>
+                    <small>Sun'iy intellekt</small>
+                </div>
+            </div>
+
+            <button class="new-chat" id="newChat" type="button">
+                <span>+</span>
+                Yangi chat
+            </button>
+
+            <nav class="chat-history" aria-label="Chatlar">
+                <p>Bugungi</p>
+                <button class="history-item active" type="button">
+                    <span class="history-dot"></span>
+                    <span>Yangi suhbat</span>
+                </button>
+            </nav>
+
+            <div class="profile">
+                <div class="avatar">U</div>
+                <div>
+                    <strong>Foydalanuvchi</strong>
+                    <small>Bepul tarif</small>
+                </div>
+                <button class="more-button" type="button" aria-label="Boshqa menyu">•••</button>
+            </div>
+        </aside>
+
+        <section class="chat-panel">
+            <header class="topbar">
+                <button class="menu-button" id="menuButton" type="button" aria-label="Menyuni ochish">☰</button>
+                <div class="model-name">
+                    <span class="status-dot"></span>
+                    Mr._.Alpha
+                </div>
+                <button class="theme-button" id="themeButton" type="button" aria-label="Mavzuni o'zgartirish">☼</button>
+            </header>
+
+            <div class="chat-content" id="chatContent">
+                <section class="welcome" id="welcome">
+                    <div class="welcome-orb" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <h1>Salom! Sizga qanday yordam bera olaman?</h1>
+                    <p>Matn yozing, kod chiqaring yoki savolingizni bering.</p>
+
+                    <div class="suggestions">
+                        <button type="button" data-prompt="Sayohat rejasini tuzib ber">
+                            <span class="suggestion-icon">✦</span>
+                            <span><strong>Sayohat rejasi</strong><small>Zo'r dam olishni rejalashtiring</small></span>
+                        </button>
+                        <button type="button" data-prompt="Menga Python bo'yicha misol tushuntir">
+                            <span class="suggestion-icon code-icon">&lt;/&gt;</span>
+                            <span><strong>Dasturlash</strong><small>Kod va misollarni tushuntirish</small></span>
+                        </button>
+                        <button type="button" data-prompt="Bugun o'rganish uchun 20 daqiqalik reja tuz">
+                            <span class="suggestion-icon">▤</span>
+                            <span><strong>O'rganish</strong><small>Har kuni samarali o'rganing</small></span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="composer-wrap">
+                <form class="composer" id="chatForm">
+                    <textarea id="messageInput" rows="1" maxlength="2000"
+                        placeholder="Xabaringizni yozing..." aria-label="Xabar"></textarea>
+                    <button class="send-button" id="sendButton" type="submit" aria-label="Yuborish">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </form>
+                <p>Mr._.Alpha xato qilishi mumkin — muhim ma'lumotni tekshiring.</p>
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const chatContent = document.getElementById('chatContent');
+        const welcome = document.getElementById('welcome');
+        const sidebar = document.getElementById('sidebar');
+        const menuButton = document.getElementById('menuButton');
+        const themeButton = document.getElementById('themeButton');
+        const newChat = document.getElementById('newChat');
+
+        const escapeHtml = (text) => text.replace(/[&<>"']/g, char =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char])
+        );
+
+        function resizeInput() {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 150) + 'px';
+        }
+
+        function addMessage(text, sender) {
+            if (welcome) welcome.remove();
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
+            row.appendChild(bubble);
+            chatContent.appendChild(row);
+            chatContent.scrollTop = chatContent.scrollHeight;
+            return bubble;
+        }
+
+        let conversation = [];
+
+        async function getReply(question) {
+            const normalizedQuestion = question.toLowerCase()
+                .replace(/['’]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (/alisher\s*(navoiy|naway)/.test(normalizedQuestion) &&
+                /(tugilgan|tavallud|nechanchi yil|qachon|qayerda)/.test(normalizedQuestion)) {
+                return "Alisher Navoiy 1441-yil 9-fevralda Xurosonning Hirot shahrida tug‘ilgan.";
+            }
+            if (/amir\s*temur/.test(normalizedQuestion) &&
+                /(tugilgan|tavallud|nechanchi yil|qachon|qayerda)/.test(normalizedQuestion)) {
+                return "Amir Temur 1336-yil 9-aprelda hozirgi O‘zbekiston hududidagi Shahrisabz yaqinida tug‘ilgan.";
+            }
+            if (/sen(qning)?|sening\s*isming\s*nima|isming\s*nima/.test(normalizedQuestion)) {
+                return "Mening ismim — Mr._.Alpha.";
+            }
+
+            conversation.push({ role: 'user', content: question });
+            try {
+                const response = await fetch('http://localhost:11434/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'qwen2.5:7b',
+                        stream: false,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: "Sizning ismingiz Mr._.Alpha. Foydalanuvchining savoliga aniq, to'g'ri va o'zbek tilida javob bering. Javobni qisqa, to'g'ridan-to'g'ri va tushunarli yozing. Savolni takrorlamang."
+                            },
+                            ...conversation.slice(-12)
+                        ],
+                        options: { temperature: 0.6, num_predict: 350 }
+                    })
+                });
+                if (!response.ok)
+                    throw new Error(`AI serveri javob bermadi: ${response.status}`);
+                const data = await response.json();
+                const answer = data?.message?.content?.trim();
+                if (!answer)
+                    throw new Error('AI bo‘sh javob qaytardi');
+                conversation.push({ role: 'assistant', content: answer });
+                return answer;
+            } catch (error) {
+                conversation.pop();
+                return "AI serveriga ulanib bo‘lmadi. Ollama ishga tushganini tekshiring.";
+            }
+        }
+
+        chatForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const text = messageInput.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            messageInput.value = '';
+            resizeInput();
+
+            const typing = addMessage('Yozmoqda...', 'assistant');
+            typing.classList.add('typing');
+            getReply(text).then(answer => {
+                typing.classList.remove('typing');
+                typing.innerHTML = escapeHtml(answer).replace(/\n/g, '<br>');
+            });
+        });
+
+        messageInput.addEventListener('input', resizeInput);
+        messageInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                chatForm.requestSubmit();
+            }
+        });
+
+        document.querySelectorAll('[data-prompt]').forEach(button => {
+            button.addEventListener('click', () => {
+                messageInput.value = button.dataset.prompt;
+                resizeInput();
+                chatForm.requestSubmit();
+            });
+        });
+
+        menuButton.addEventListener('click', () => sidebar.classList.toggle('open'));
+        themeButton.addEventListener('click', () => {
+            document.body.classList.toggle('light');
+        });
+        newChat.addEventListener('click', () => {
+            chatContent.innerHTML = '';
+            chatContent.appendChild(welcome);
+            conversation = [];
+            sidebar.classList.remove('open');
+        });
+    </script>
+</body>
+</html>
